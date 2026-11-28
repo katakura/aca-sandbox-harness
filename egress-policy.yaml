@@ -1,0 +1,88 @@
+defaultAction: Deny
+trafficInspection: Full
+rules:
+  # Azure management calls are allowed, and the sandbox's own `az` cli never holds
+  # a raw token — this rule injects a bearer token acquired on-demand from the
+  # sandbox group's user-assigned managed identity.
+  - name: azure-management
+    match:
+      host: management.azure.com
+    action:
+      type: Transform
+      headers:
+        - operation: Set
+          name: Authorization
+          valueRef:
+            managedIdentityRef:
+              type: UserAssigned
+              identityResourceId: /subscriptions/<YOUR_SUBSCRIPTION_ID>/resourceGroups/rg-blog-sandbox-host/providers/Microsoft.ManagedIdentity/userAssignedIdentities/id-blog-sandbox
+              resource: https://management.azure.com
+              format: "Bearer {value}"
+
+  - name: azure-login
+    match:
+      host: login.microsoftonline.com
+    action:
+      type: Allow
+
+  # GitHub: plain Allow for now (no PAT injected yet). Once the fine-grained PAT
+  # is stored via `aca sandboxgroup secret set --name github --key PAT`, swap the
+  # api.github.com rule below for the Transform version (see README).
+  - name: github-api
+    match:
+      host: api.github.com
+    action:
+      type: Allow
+  - name: github-www
+    match:
+      host: github.com
+    action:
+      type: Allow
+  - name: github-raw
+    match:
+      host: raw.githubusercontent.com
+    action:
+      type: Allow
+  - name: github-objects
+    match:
+      host: objects.githubusercontent.com
+    action:
+      type: Allow
+
+  # Terraform
+  - name: terraform-registry
+    match:
+      host: registry.terraform.io
+    action:
+      type: Allow
+  - name: hashicorp-releases
+    match:
+      host: releases.hashicorp.com
+    action:
+      type: Allow
+
+  # Helm
+  - name: helm-get
+    match:
+      host: get.helm.sh
+    action:
+      type: Allow
+
+  # Python / pip
+  - name: pypi
+    match:
+      host: pypi.org
+    action:
+      type: Allow
+  - name: pypi-files
+    match:
+      host: files.pythonhosted.org
+    action:
+      type: Allow
+
+  # kubectl release index (used if re-checking/upgrading kubectl inside the sandbox)
+  - name: k8s-release
+    match:
+      host: dl.k8s.io
+    action:
+      type: Allow

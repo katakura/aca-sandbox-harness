@@ -1,0 +1,6 @@
+*.secret
+*.pem
+*.key
+.env
+.env.*
+.azure/
