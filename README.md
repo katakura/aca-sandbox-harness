@@ -4,7 +4,7 @@ English | [日本語](README-ja.md)
 
 A sample set for a personal Azure-article verification environment, built on the isolated execution environment for AI agents, `Microsoft.App/sandboxGroups`.
 
-Zenn article (Japanese): [Azure Container Apps Sandboxes GA hands-on and a personal verification harness](https://zenn.dev/yotan/articles/aca-sandbox-harness) (planned for publication in December 2026)
+Zenn article (Japanese): [Don't hand your AI agent raw keys — a personal verification harness built on Azure Container Apps Sandboxes (GA)](https://zenn.dev/yotan/articles/aca-sandbox-harness) (planned for publication in December 2026)
 
 ## Layout
 

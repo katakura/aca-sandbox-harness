@@ -136,5 +136,5 @@ az login --service-principal -u "$AZURE_CLIENT_ID" -p "$AZURE_CLIENT_SECRET" --t
 ## 詳細
 
 全体のアーキテクチャ・検証結果は [README-ja.md](README-ja.md) と、Zenn記事
-[Azure Container Apps Sandboxes GA実機検証とCopilot CLI安全運用、自分用ハーネス設計](https://zenn.dev/yotan/articles/aca-sandbox-harness)
+[AIエージェントに生の鍵を渡さない。Azure Container Apps Sandboxes GA実機検証で作る自分専用の検証ハーネス](https://zenn.dev/yotan/articles/aca-sandbox-harness)
 (2026年12月公開予定)を参照。
