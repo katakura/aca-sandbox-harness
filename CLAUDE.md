@@ -129,6 +129,6 @@ az login --service-principal -u <appId> -p "$(cat ~/.aca-sandbox-secret)" --tena
 
 ## 詳細
 
-全体のアーキテクチャ・検証結果は [README.md](README.md) と、Zenn記事
+全体のアーキテクチャ・検証結果は [README-ja.md](README-ja.md) と、Zenn記事
 [Azure Container Apps Sandboxes GA実機検証とCopilot CLI安全運用、自分用ハーネス設計](https://zenn.dev/yotan/articles/aca-sandboxes-copilot-cli-yolo)
 (2026年12月公開予定)を参照。
