@@ -86,11 +86,16 @@ Claude Code(または他のAIエージェント)がこのサンドボックス�
 az ad app create --display-name "sp-aca-sandbox-harness"
 az ad sp create --id <appId>
 
-# クライアントシークレットは自分の端末で生成してファイルに直接保存(値をチャット等に貼らない)
+# appId・tenantId・secretは1ファイルにまとめる。DefaultAzureCredentialが拾う
+# 環境変数名(AZURE_CLIENT_ID/AZURE_TENANT_ID/AZURE_CLIENT_SECRET)にしておくと扱いやすい
 END_DATE=$(date -d '+180 days' +%Y-%m-%d)
+cat > ~/.aca-sandbox.env << EOF
+AZURE_CLIENT_ID=<appId>
+AZURE_TENANT_ID=<tenantId>
+EOF
 az ad app credential reset --id <appId> --display-name aca-harness --end-date "$END_DATE" \
-  --query password -o tsv > ~/.aca-sandbox-secret
-chmod 600 ~/.aca-sandbox-secret
+  --query password -o tsv | sed 's/^/AZURE_CLIENT_SECRET=/' >> ~/.aca-sandbox.env
+chmod 600 ~/.aca-sandbox.env
 
 # カスタムロールを先にデプロイ(サブスクリプションスコープ)
 az deployment sub create \
@@ -104,10 +109,11 @@ az deployment group create \
   --parameters harness-sp-rbac.bicepparam
 ```
 
-日常のログインはこのSPで行います。
+日常のログインはこのSPで行います。環境変数だけでの自動認証は`aca`(1.0.0-preview.5時点)ではまだ動かず、`az login`の引数に変数を渡す必要があります。
 
 ```bash
-az login --service-principal -u <appId> -p "$(cat ~/.aca-sandbox-secret)" --tenant <tenantId>
+set -a; source ~/.aca-sandbox.env; set +a
+az login --service-principal -u "$AZURE_CLIENT_ID" -p "$AZURE_CLIENT_SECRET" --tenant "$AZURE_TENANT_ID"
 ```
 
 **組み込み`Container Apps SandboxGroup Data Owner`は使いません。** `DataActions`がワイルドカード(`Microsoft.App/sandboxGroups/*/read`等)で、**egressポリシーの書き換えもsecretsの書き換えも通ってしまう**ことが実機で確認できました(`aca sandbox egress apply`が成功してしまう)。これだとエージェント自身が自分のegress allow-listを緩めたり、注入済みsecretsを書き換えたりできてしまいます。

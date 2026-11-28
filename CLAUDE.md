@@ -109,14 +109,19 @@ egressポリシーやsecretsの変更が必要になったときは、**人間�
 (`Container Apps SandboxGroup Data Owner`)をチェックしている。カスタムロールに差し替えると
 「ロールが無い」という誤検知で失敗するが、実際の操作(`aca sandbox exec`等)は正しく動く。
 
+**ハマった点3**: appId・tenantId・secretは`~/.aca-sandbox.env`(chmod 600)に、`DefaultAzureCredential`
+が拾う環境変数名(`AZURE_CLIENT_ID`/`AZURE_TENANT_ID`/`AZURE_CLIENT_SECRET`)でまとめてある。
+ただし環境変数だけでの自動認証は`aca`(1.0.0-preview.5時点)では動かない
+(`AzureCliCredential authentication failed`で止まる)。`az login`の引数に変数を渡す必要がある。
+
 日常のログイン:
 
 ```bash
-az login --service-principal -u <appId> -p "$(cat ~/.aca-sandbox-secret)" --tenant <tenantId>
+set -a; source ~/.aca-sandbox.env; set +a
+az login --service-principal -u "$AZURE_CLIENT_ID" -p "$AZURE_CLIENT_SECRET" --tenant "$AZURE_TENANT_ID"
 ```
 
-クライアントシークレット(`~/.aca-sandbox-secret`、chmod 600)はユーザー自身の端末で生成したもの。
-エージェントはこのファイルの中身を読まない。
+`~/.aca-sandbox.env`の中身はユーザー自身の端末で生成したもの。エージェントはこのファイルの中身を読まない。
 
 **注意**: このSPでログインすると、同じサブスクリプション名でキャッシュされていた個人アカウントの
 ログイン情報が上書きされる。control plane作業(Bicepデプロイ、RBAC変更など)で個人アカウントに

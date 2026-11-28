@@ -86,12 +86,16 @@ The identity Claude Code (or any other AI agent) uses to operate this sandbox is
 az ad app create --display-name "sp-aca-sandbox-harness"
 az ad sp create --id <appId>
 
-# Generate the client secret yourself and write it straight to a file
-# (never paste the value into chat or a script)
+# Keep appId, tenantId, and the secret in one file, using the env var names
+# DefaultAzureCredential picks up (AZURE_CLIENT_ID/AZURE_TENANT_ID/AZURE_CLIENT_SECRET)
 END_DATE=$(date -d '+180 days' +%Y-%m-%d)
+cat > ~/.aca-sandbox.env << EOF
+AZURE_CLIENT_ID=<appId>
+AZURE_TENANT_ID=<tenantId>
+EOF
 az ad app credential reset --id <appId> --display-name aca-harness --end-date "$END_DATE" \
-  --query password -o tsv > ~/.aca-sandbox-secret
-chmod 600 ~/.aca-sandbox-secret
+  --query password -o tsv | sed 's/^/AZURE_CLIENT_SECRET=/' >> ~/.aca-sandbox.env
+chmod 600 ~/.aca-sandbox.env
 
 # Deploy the custom role first (subscription scope)
 az deployment sub create \
@@ -105,10 +109,11 @@ az deployment group create \
   --parameters harness-sp-rbac.bicepparam
 ```
 
-Day-to-day, log in as this SP:
+Day-to-day, log in as this SP. Authenticating from the env vars alone doesn't work yet with `aca` (as of 1.0.0-preview.5) — you still need to pass them to `az login`:
 
 ```bash
-az login --service-principal -u <appId> -p "$(cat ~/.aca-sandbox-secret)" --tenant <tenantId>
+set -a; source ~/.aca-sandbox.env; set +a
+az login --service-principal -u "$AZURE_CLIENT_ID" -p "$AZURE_CLIENT_SECRET" --tenant "$AZURE_TENANT_ID"
 ```
 
 **We don't use the built-in `Container Apps SandboxGroup Data Owner` role.** Its `DataActions` are wildcards (`Microsoft.App/sandboxGroups/*/read`, etc.), and testing confirmed it also permits rewriting the egress policy and secrets (`aca sandbox egress apply` succeeds). That would let the agent itself loosen its own egress allow-list or overwrite injected secrets.
