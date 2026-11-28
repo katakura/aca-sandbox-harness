@@ -4,7 +4,7 @@
 
 AIエージェント向けの隔離実行環境 `Microsoft.App/sandboxGroups` を使った、個人のAzure記事検証環境のサンプル一式。
 
-Zenn記事: [Azure Container Apps Sandboxes GA実機検証とCopilot CLI安全運用、自分用ハーネス設計](https://zenn.dev/yotan/articles/aca-sandboxes-copilot-cli-yolo)(2026年12月公開予定)
+Zenn記事: [Azure Container Apps Sandboxes GA実機検証とCopilot CLI安全運用、自分用ハーネス設計](https://zenn.dev/yotan/articles/aca-sandbox-harness)(2026年12月公開予定)
 
 ## 構成
 
