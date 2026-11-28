@@ -124,7 +124,8 @@ az login --service-principal -u "$AZURE_CLIENT_ID" -p "$AZURE_CLIENT_SECRET" --t
 `~/.aca-sandbox.env`の中身はユーザー自身の端末で生成したもの。エージェントはこのファイルの中身を読まない。
 
 **注意**: このSPでログインすると、同じサブスクリプション名でキャッシュされていた個人アカウントの
-ログイン情報が上書きされる。control plane作業(Bicepデプロイ、RBAC変更など)で個人アカウントに
+ログイン情報が上書きされる(`az account list`で見ると、該当サブスクリプションのユーザーがSPのappId
+に変わる)。control plane作業(Bicepデプロイ、RBAC変更など)で個人アカウントに
 戻りたいときは、`az login`(デバイスコード等の対話認証)をやり直す必要がある。
 
 **実機確認済み**: `az account clear`で個人ログインを完全に消した状態でも、このSPだけで
