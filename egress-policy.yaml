@@ -86,13 +86,3 @@ rules:
       host: dl.k8s.io
     action:
       type: Allow
-
-  # Blob storage for this one verification storage account only. Never widen this
-  # to *.blob.core.windows.net — that suffix is shared by every Azure storage
-  # account, not just this one, so a wildcard here would allow exfiltration to
-  # anyone else's storage account too.
-  - name: blob-verify-storage
-    match:
-      host: stblogverify180112994.blob.core.windows.net
-    action:
-      type: Allow
