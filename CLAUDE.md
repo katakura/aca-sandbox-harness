@@ -57,8 +57,9 @@ aca sandbox shell -l name=blog-verify-01
 ## egressポリシーを変える必要が出たら
 
 新しい外部ホストへの通信が検証で必要になった場合、安易に `defaultAction: Allow` にしない。
-[egress-policy.yaml](egress-policy.yaml) に許可したいホストだけを追記し、
-`aca sandbox egress apply -l name=blog-verify-01 --file egress-policy.yaml` で再適用する。
+これは私(エージェント)の権限では実行できない(カスタムロールがegress書き換えを除外しているため)。
+ユーザーに `scripts/add-egress-host.sh <host>` の実行を頼む。終わったら `scripts/reset-egress.sh` で
+`egress-policy.yaml` のベースラインに戻してもらう。
 ブロックされているかどうかは `curl -v` で確認できる(`403` + `x-deny-reason` ヘッダーが出る)。
 
 ## 既知の注意点

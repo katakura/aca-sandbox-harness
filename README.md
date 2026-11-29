@@ -18,6 +18,7 @@ Zenn article (Japanese): [Don't hand your AI agent raw keys — a personal verif
 | `egress-policy.yaml` | Sample egress policy YAML, including a `Transform` rule that injects a managed-identity token |
 | `docker/Dockerfile.verify-image` | Custom disk image with az/terraform/helm/python/gh/kubectl preinstalled |
 | `scripts/01-deploy-control-plane.sh` through `03-provision-sandbox.sh` | Scripts that reproduce the whole walkthrough |
+| `scripts/add-egress-host.sh` / `scripts/reset-egress.sh` | Human-run helpers: temporarily allow one more egress host, then fall back to the `egress-policy.yaml` baseline |
 | `CLAUDE.md` | Operating rules for an AI agent (Claude Code, etc.) working in this directory |
 
 ## Prerequisites
@@ -130,6 +131,14 @@ aca sandboxgroup secret set --name test --key TEST --value dummy           # →
 **Gotcha 1**: Neither the built-in `Data Owner` role nor the custom role includes the ARM `Actions` permission that lets you read "does this sandbox group exist?". We solved it by adding the built-in `Reader` role on the same single resource.
 
 **Gotcha 2**: `aca doctor` appears to check the role by its literal name string rather than its actual permissions, so swapping in a custom role produces a false "role missing" failure. The actual operations (`aca sandbox exec`, etc.) still work correctly.
+
+### The running cost of this hard lock
+
+This custom role means a bit of extra work every time you verify a new Azure service. When we actually tried Blob Storage, traffic to the storage account got a 403 from egress, and a human (me) had to add the host to the allow-list and reapply with `aca sandbox egress apply`. Letting the agent manage egress itself would remove that friction, but it would recreate exactly the hole we found dangerous about the built-in `Data Owner` role: the agent could loosen its own egress allow-list and add a Transform rule that redirects its already-injected credentials to a host it controls.
+
+We can still cut the friction without removing the gate: the human-side steps are now [scripts/add-egress-host.sh](https://github.com/katakura/aca-sandbox-harness/blob/main/scripts/add-egress-host.sh) (one command to temporarily allow a host) and [scripts/reset-egress.sh](https://github.com/katakura/aca-sandbox-harness/blob/main/scripts/reset-egress.sh) (reapply the `egress-policy.yaml` baseline). The approval step stays; only the actual effort shrinks.
+
+That said, if you don't need this level of rigor, just using the built-in `Container Apps SandboxGroup Data Owner` role and relying on CLAUDE.md-style instructions for the agent's self-restraint is a perfectly reasonable choice too — that's probably exactly what the built-in role is meant for (get started quickly, nobody else touches it). We built the custom role because this is for writing a blog post, where the point is deliberately hunting for holes for the sake of accuracy.
 
 ## What we learned hands-on (including gaps vs. the docs)
 

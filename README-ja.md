@@ -18,6 +18,7 @@ Zenn記事: [AIエージェントに生の鍵を渡さない。Azure Container A
 | `egress-policy.yaml` | egressポリシーのYAML例(Transformルールでマネージドidトークンを注入する実例込み) |
 | `docker/Dockerfile.verify-image` | az/terraform/helm/python/gh/kubectl入りのカスタムディスクイメージ |
 | `scripts/01-deploy-control-plane.sh` 〜 `03-provision-sandbox.sh` | 一連の手順を再現するスクリプト |
+| `scripts/add-egress-host.sh` / `scripts/reset-egress.sh` | 人間が実行するヘルパー。一時的にホストを1つ許可 / `egress-policy.yaml`のベースラインに戻す |
 | `CLAUDE.md` | AIエージェント(Claude Code等)がこのディレクトリで作業するときの運用ルール |
 
 ## 前提
@@ -130,6 +131,14 @@ aca sandboxgroup secret set --name test --key TEST --value dummy           # →
 **ハマった点1**: `Container Apps SandboxGroup Data Owner`もカスタムロールも、ARM上の「サンドボックスグループが存在するか」を読む`Actions`権限を含んでいません。同じリソース1つに組み込み`Reader`ロールを追加して解決しました。
 
 **ハマった点2**: `aca doctor`はロールの中身ではなく、ロール名の文字列をチェックしているらしく、カスタムロールだと「ロールが無い」という誤検知が出ます。実際の操作自体は正しく動きます。
+
+### このハードロックの運用コスト
+
+このカスタムロールのせいで、新しいAzureサービスを検証するたびに一手間かかります。実際にBlob Storageを検証したとき、ストレージアカウントへの通信がegressで`403`になり、人間(自分)がホストを許可リストに追記して`aca sandbox egress apply`を実行し直す必要がありました。エージェント自身にegress操作を許してしまえば摩擦は無くなりますが、それは「組み込み`Data Owner`は危険」で検証した穴(自分で自分のegress allow-listを緩められる→注入済みの認証情報を外部ホストへ横流しするTransformルールを自分で足せてしまう)をそのまま再現することになるので、採用しませんでした。
+
+摩擦そのものは減らせるので、代わりに人間側の作業を[scripts/add-egress-host.sh](scripts/add-egress-host.sh)(1コマンドで一時的にホストを許可)と[scripts/reset-egress.sh](scripts/reset-egress.sh)(`egress-policy.yaml`のベースラインに戻す)にまとめています。ゲート(人間の承認)は残したまま、実際の手間だけ減らす方向です。
+
+逆に言うと、ここまでの厳格さが要らない人には、組み込み`Container Apps SandboxGroup Data Owner`をそのまま使い、CLAUDE.mdのような指示だけでエージェントの自制に任せる、というのも十分現実的な選択です。おそらく組み込みロールはそういう用途(すぐ使い始めたい・自分以外が触らない前提)を想定して用意されているのだと思います。今回カスタムロールを作ったのは、ブログ執筆という「記事の正確性のために意図的に穴を探しにいく」用途だったからです。
 
 ## 実機で分かったこと(ドキュメントとの差異含む)
 
