@@ -149,6 +149,8 @@ aca sandboxgroup secret set --name test --key TEST --value dummy           # →
 
 サンドボックス作成ウィザードには"Claude CLI Sandbox"という事前設定済みテンプレートもあり、「Claude Access」欄でAnthropic API keyを作成時点で直接入力できます(4 cores / 8GB memory / 10GB disk)。
 
+![Create Claude Sandboxウィザード画面。Experimental evaluation templateの説明と、Claude AccessのAPIキー入力欄、MCPコネクタ設定欄が見える](images/claude-sandbox-wizard.png)
+
 ## 未検証・今後の宿題
 
 - Copilot CLI / Claude Codeの「YOLOモード」を実際にサンドボックス内で動かすところ

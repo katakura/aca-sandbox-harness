@@ -149,6 +149,8 @@ The sandbox detail page (`sandboxes.azure.com/sandbox-groups/<sub>/<rg>/<group>/
 
 The sandbox creation wizard also has a preconfigured "Claude CLI Sandbox" template, where you can paste an Anthropic API key directly into the "Claude Access" field at creation time (4 cores / 8GB memory / 10GB disk).
 
+![The Create Claude Sandbox wizard, showing the experimental evaluation template description, the Claude Access API key field, and MCP connector settings](images/claude-sandbox-wizard.png)
+
 ## Unverified / future work
 
 - Actually running Copilot CLI's / Claude Code's "YOLO mode" inside a sandbox
